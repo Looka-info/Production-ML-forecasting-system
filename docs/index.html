@@ -1,38 +1,53 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DemandCast Demo</title>
+<title>DemandCast Live Demo</title>
 <style>
 body{margin:0;font-family:Inter,system-ui,sans-serif;background:#0b0f14;color:#e8eef4}
 main{max-width:980px;margin:0 auto;padding:56px 24px}
 .kicker{color:#7ee2a8;letter-spacing:.18em;text-transform:uppercase;font-size:12px}
-h1{font-size:56px;line-height:1;margin:12px 0} p{color:#a9b6c2;font-size:18px;line-height:1.6}
-.card{background:#121922;border:1px solid #223041;border-radius:20px;padding:24px;margin-top:28px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-top:20px}
-.stat{background:#0e141c;border:1px solid #223041;border-radius:16px;padding:18px}.stat b{font-size:30px;display:block}.stat span{color:#8fa1b3}
-canvas{width:100%;height:320px} a{color:#7ee2a8} code{background:#0e141c;padding:3px 7px;border-radius:6px}
-.note{font-size:14px;color:#8fa1b3}
+h1{font-size:56px;line-height:1;margin:12px 0} p{color:#a9b6c2;font-size:17px;line-height:1.6}
+.card{background:#121922;border:1px solid #223041;border-radius:20px;padding:24px;margin-top:24px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px} th,td{padding:9px 10px;border-bottom:1px solid #223041;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left} th{color:#8fa1b3}
+.bar{height:10px;background:#223041;border-radius:99px;min-width:140px}.bar i{display:block;height:100%;background:#7ee2a8;border-radius:99px}
+a{color:#7ee2a8} code{background:#0e141c;padding:3px 7px;border-radius:6px}.note{font-size:14px;color:#8fa1b3}
+.alert{border-color:#6b4a1f;background:#1d1710}.err{color:#ff9a9a}
 </style></head><body><main>
-<div class="kicker">Production ML forecasting</div>
+<div class="kicker">Live data from the repository</div>
 <h1>DemandCast</h1>
-<p>Leakage-free demand forecasting across 15,053 product-warehouse series, served with FastAPI, tracked with MLflow, and shipped with Docker and CI.</p>
-<div class="grid">
-<div class="stat"><b>15,053</b><span>series profiled</span></div>
-<div class="stat"><b>FastAPI</b><span>serving layer</span></div>
-<div class="stat"><b>MLflow</b><span>experiment tracking</span></div>
-<div class="stat"><b>Docker</b><span>one-command run</span></div>
-</div>
-<div class="card"><h2>Forecast shape</h2><canvas id="c" width="920" height="320"></canvas>
-<p class="note">Illustrative sample series for the demo page. Real metrics, backtests, and the model card live in the repository reports.</p></div>
-<div class="card"><h2>Run the real API</h2>
-<p><code>docker compose up --build</code></p>
-<p>Then open <code>http://localhost:8000/docs</code>.</p>
+<p>This page reads its numbers directly from the <a href="https://github.com/Looka-info/Production-ML-forecasting-system">DemandCast repository</a> on the main branch. No sample data, no hardcoded metrics. If the repo files change, this page changes.</p>
+<div class="card alert" id="current"><h2>Current promoted model</h2><p class="note">Loading models/current.json from the repo...</p></div>
+<div class="card"><h2>Model comparison</h2><p class="note">Source: <code>reports/model_comparison.csv</code> · lower WAPE is better</p><div id="models">Loading...</div></div>
+<div class="card"><h2>Top demand series</h2><p class="note">Source: <code>reports/series_summary.csv</code></p><div id="series">Loading...</div></div>
+<div class="card"><h2>Data quality</h2><p class="note">Source: <code>reports/data_quality_report.json</code></p><div id="quality">Loading...</div></div>
+<div class="card"><h2>Run the real API</h2><p><code>docker compose up --build</code></p><p>Then open <code>http://localhost:8000/docs</code>.</p>
 <p><a href="https://github.com/Looka-info/Production-ML-forecasting-system">Repository</a> · <a href="https://mumer.info">Muhammad Umer</a></p></div>
 </main><script>
-const x=document.getElementById('c'),g=x.getContext('2d');
-const hist=[],fc=[];for(let i=0;i<60;i++)hist.push(120+Math.sin(i/6)*28+i*1.1+((i*37)%13));
-for(let i=0;i<24;i++)fc.push(hist[59]+Math.sin((60+i)/6)*28+i*1.4);
-function line(data,start,color){g.strokeStyle=color;g.lineWidth=3;g.beginPath();data.forEach((v,i)=>{const px=30+(start+i)*10.2,py=290-(v-70)*1.05;i?g.lineTo(px,py):g.moveTo(px,py)});g.stroke()}
-g.strokeStyle='#223041';for(let i=0;i<5;i++){g.beginPath();g.moveTo(30,50+i*60);g.lineTo(890,50+i*60);g.stroke()}
-line(hist,0,'#e8eef4');line(fc,59,'#7ee2a8');
-g.fillStyle='#a9b6c2';g.font='14px Inter';g.fillText('history',36,36);g.fillStyle='#7ee2a8';g.fillText('forecast',640,36);
+const RAW='https://raw.githubusercontent.com/Looka-info/Production-ML-forecasting-system/main/';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function csv(text){const [h,...rows]=text.trim().split(/\r?\n/);const keys=h.split(',');return rows.filter(Boolean).map(r=>{const v=r.split(',');return Object.fromEntries(keys.map((k,i)=>[k,v[i]]))})}
+async function get(path){const r=await fetch(RAW+path);if(!r.ok)throw new Error(path+' returned '+r.status);return r.text()}
+(async()=>{
+ try{
+  const cur=JSON.parse(await get('models/current.json'));
+  document.getElementById('current').innerHTML='<h2>Current promoted model: '+esc(cur.current_version)+'</h2><p>'+esc(cur.reason)+'</p><p class="note">Quality status: '+esc(cur.quality_status)+' · '+esc(cur.quality_alert)+'<br>Freshness: '+esc(cur.model_freshness_status)+' · Promoted: '+esc(cur.promoted_at)+'</p>';
+ }catch(e){document.getElementById('current').innerHTML='<p class="err">Could not load real model data: '+esc(e.message)+'</p>'}
+ try{
+  const rows=csv(await get('reports/model_comparison.csv'));
+  const max=Math.max(...rows.map(r=>+r.wape));
+  document.getElementById('models').innerHTML='<table><tr><th>Model</th><th>Stage</th><th>WAPE</th><th></th><th>MAE</th><th>RMSE</th><th>MASE</th><th>Samples</th></tr>'+
+   rows.map(r=>'<tr><td>'+esc(r.model_name)+'</td><td>'+esc(r.evaluation_stage)+'</td><td>'+(+r.wape*100).toFixed(2)+'%</td><td><div class="bar"><i style="width:'+(+r.wape/max*100)+'%"></i></div></td><td>'+esc(r.mae)+'</td><td>'+esc(r.rmse)+'</td><td>'+esc(r.mase)+'</td><td>'+esc(r.sample_count)+'</td></tr>').join('')+'</table>';
+ }catch(e){document.getElementById('models').innerHTML='<p class="err">Could not load real model data: '+esc(e.message)+'</p>'}
+ try{
+  const rows=csv(await get('reports/series_summary.csv')).slice(0,10);
+  document.getElementById('series').innerHTML='<table><tr><th>Series</th><th>Weeks</th><th>Mean weekly demand</th><th>Max demand</th><th>Total demand</th><th>Range</th></tr>'+
+   rows.map(r=>'<tr><td>'+esc(r.series_id)+'</td><td>'+esc(r.total_weeks)+'</td><td>'+esc(r.mean_weekly_demand)+'</td><td>'+esc(r.max_demand)+'</td><td>'+esc(r.total_demand)+'</td><td>'+esc(r.start_date)+' to '+esc(r.end_date)+'</td></tr>').join('')+'</table>';
+ }catch(e){document.getElementById('series').innerHTML='<p class="err">Could not load real series data: '+esc(e.message)+'</p>'}
+ try{
+  const q=JSON.parse(await get('reports/data_quality_report.json'));
+  document.getElementById('quality').innerHTML='<table><tr><th>Metric</th><th>Value</th></tr>'+
+   [['Raw rows',q.initial_raw_rows],['Cleaned rows',q.final_cleaned_rows],['Retention',q.retention_rate_pct+'%'],['Unique products',q.unique_products],['Total units sold',q.total_units_sold],['Date range',q.date_range.min_date+' to '+q.date_range.max_date]]
+   .map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+esc(v)+'</td></tr>').join('')+'</table>';
+ }catch(e){document.getElementById('quality').innerHTML='<p class="err">Could not load real quality data: '+esc(e.message)+'</p>'}
+})();
 </script></body></html>
