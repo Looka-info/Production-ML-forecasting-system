@@ -16,6 +16,16 @@ a{color:#7ee2a8} code{background:#0e141c;padding:3px 7px;border-radius:6px}.note
 <div class="kicker">Live data from the repository</div>
 <h1>DemandCast</h1>
 <p>This page reads its numbers directly from the <a href="https://github.com/Looka-info/Production-ML-forecasting-system">DemandCast repository</a> on the main branch. No sample data, no hardcoded metrics. If the repo files change, this page changes.</p>
+<div class="card"><h2>Run the promoted model</h2>
+<p class="note">This runs the repository's promoted model, <code>Baseline_MovingAvg4</code>, exactly as in <code>src/demandcast/baselines.py</code>: forecast = mean of the most recent 4 weekly demand values, clipped at zero. Enter your own last 4 weeks. Nothing is prefilled.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
+<input id="w1" type="number" min="0" placeholder="Week -3" style="flex:1;min-width:110px;padding:12px;border-radius:10px;border:1px solid #223041;background:#0e141c;color:#e8eef4">
+<input id="w2" type="number" min="0" placeholder="Week -2" style="flex:1;min-width:110px;padding:12px;border-radius:10px;border:1px solid #223041;background:#0e141c;color:#e8eef4">
+<input id="w3" type="number" min="0" placeholder="Week -1" style="flex:1;min-width:110px;padding:12px;border-radius:10px;border:1px solid #223041;background:#0e141c;color:#e8eef4">
+<input id="w4" type="number" min="0" placeholder="Last week" style="flex:1;min-width:110px;padding:12px;border-radius:10px;border:1px solid #223041;background:#0e141c;color:#e8eef4">
+<select id="hz" style="padding:12px;border-radius:10px;border:1px solid #223041;background:#0e141c;color:#e8eef4"><option value="1">1 week</option><option value="2">2 weeks</option><option value="3">3 weeks</option><option value="4" selected>4 weeks</option></select>
+<button id="run" style="padding:12px 22px;border-radius:10px;border:0;background:#7ee2a8;color:#0b0f14;font-weight:700;cursor:pointer">Forecast</button>
+</div><div id="out"><p class="note">Supported series and metrics load live from the repo below.</p></div></div>
 <div class="card alert" id="current"><h2>Current promoted model</h2><p class="note">Loading models/current.json from the repo...</p></div>
 <div class="card"><h2>Model comparison</h2><p class="note">Source: <code>reports/model_comparison.csv</code> · lower WAPE is better</p><div id="models">Loading...</div></div>
 <div class="card"><h2>Top demand series</h2><p class="note">Source: <code>reports/series_summary.csv</code></p><div id="series">Loading...</div></div>
@@ -50,4 +60,14 @@ async function get(path){const r=await fetch(RAW+path);if(!r.ok)throw new Error(
    .map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+esc(v)+'</td></tr>').join('')+'</table>';
  }catch(e){document.getElementById('quality').innerHTML='<p class="err">Could not load real quality data: '+esc(e.message)+'</p>'}
 })();
+</script><script>
+document.getElementById('run').onclick=()=>{
+ const vals=['w1','w2','w3','w4'].map(id=>document.getElementById(id).value);
+ const out=document.getElementById('out');
+ if(vals.some(v=>v===''||isNaN(+v)||+v<0)){out.innerHTML='<p class="err">Enter all 4 weekly demand values, zero or above. The model needs a full 4-week window.</p>';return}
+ const nums=vals.map(Number), mean=Math.max(0,nums.reduce((a,b)=>a+b,0)/4), hz=+document.getElementById('hz').value;
+ out.innerHTML='<table><tr><th>Horizon step</th><th>Predicted demand</th><th>Model</th></tr>'+
+  Array.from({length:hz},(_,i)=>'<tr><td>Week +'+(i+1)+'</td><td>'+mean.toFixed(2)+'</td><td>Baseline_MovingAvg4</td></tr>').join('')+
+  '</table><p class="note">Computed in your browser from your input: ('+nums.join(' + ')+') / 4 = '+mean.toFixed(2)+'</p>';
+};
 </script></body></html>
