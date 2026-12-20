@@ -8,10 +8,9 @@ The site in `docs/index.html` is the production front door. It runs the promoted
 `Baseline_MovingAvg4` model in the browser from visitor input and reads every
 metric live from this repository on main. There is no sample data.
 
-`.github/workflows/pages.yml` deploys `docs/` to GitHub Pages on every push to
-main that touches `docs/`. One-time setup in the repository: Settings, Pages,
-Build and deployment, Source: GitHub Actions. After that, pushes publish
-automatically and the site is served at
+One-time setup in the repository: Settings, Pages, Build and deployment,
+Source: Deploy from a branch, Branch: main, Folder: /docs. After that, every
+push to main publishes automatically and the site is served at
 https://looka-info.github.io/Production-ML-forecasting-system/
 
 ## 2. Forecasting API (Docker)
