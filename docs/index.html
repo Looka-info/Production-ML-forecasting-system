@@ -52,11 +52,11 @@ footer{border-top:1px solid #d9d1f5;margin-top:72px;padding-top:22px;color:#6b65
 <section id="evidence"><div class="kicker">02 · Evidence</div><h2>Read from the repo, live</h2>
 <div id="current"><p class="note">Loading <code>models/current.json</code>...</p></div>
 <h2 style="margin-top:48px">Model comparison</h2><p class="note">Source <code>reports/model_comparison.csv</code>. Lower WAPE is better.</p>
-<div class="scroll" id="models">Loading...</div>
+<div id="modelsChart"></div><div class="scroll" id="models">Loading...</div>
 <h2 style="margin-top:48px">Top demand series</h2><p class="note">Source <code>reports/series_summary.csv</code>.</p>
-<div class="scroll" id="series">Loading...</div>
+<div id="seriesChart"></div><div class="scroll" id="series">Loading...</div>
 <h2 style="margin-top:48px">Data quality</h2><p class="note">Source <code>reports/data_quality_report.json</code>.</p>
-<div class="scroll" id="quality">Loading...</div></section>
+<div id="qualityChart"></div><div class="scroll" id="quality">Loading...</div></section>
 
 <section><div class="kicker">03 · Ship it</div><h2>Run the full service</h2>
 <p class="note"><code>docker compose up --build</code>, then open <code>http://localhost:8000/docs</code>. Deployment foundations for GitHub Pages and the API are in the repository: <code>render.yaml</code>, and <code>docs/DEPLOYMENT.md</code>.</p></section>
@@ -79,18 +79,30 @@ document.getElementById('run').onclick=()=>{
  '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Your demand history and forecast"><line x1="'+pad+'" y1="'+(H-46)+'" x2="'+(W-pad)+'" y2="'+(H-46)+'" stroke="#d9d1f5"/><polyline points="'+hist+'" fill="none" stroke="#14102a" stroke-width="3.5" stroke-linejoin="round"/><polyline points="'+fc+'" fill="none" stroke="#6d3ae8" stroke-width="3.5" stroke-dasharray="9 7" stroke-linejoin="round"/>'+dots+'</svg>'+
  '<div class="scroll"><table><tr><th>Horizon step</th><th>Predicted demand</th><th>Model</th></tr>'+Array.from({length:hz},(_,i)=>'<tr><td>Week +'+(i+1)+'</td><td>'+mean.toFixed(2)+'</td><td>Baseline_MovingAvg4</td></tr>').join('')+'</table></div>';
 };
+
+function barChart(el,items,unit){
+ const W=1040,rowH=54,H=items.length*rowH+30,max=Math.max(...items.map(i=>i.value),1),labelW=300,valW=130;
+ const rows=items.map((it,i)=>{const y=18+i*rowH,w=(W-labelW-valW)*(it.value/max);
+  return '<text x="0" y="'+(y+24)+'" fill="#14102a" font-size="17">'+esc(it.label)+'</text>'+
+  '<rect x="'+labelW+'" y="'+y+'" width="'+Math.max(w,2)+'" height="30" fill="'+(it.accent?'#6d3ae8':'#c9bdf2')+'"/>'+
+  '<text x="'+(labelW+w+12)+'" y="'+(y+24)+'" fill="#6b6580" font-size="16">'+esc(it.display)+'</text>'}).join('');
+ el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Bar chart">'+rows+'</svg>';
+}
 (async()=>{
  try{const c=JSON.parse(await get('models/current.json'));
   document.getElementById('current').innerHTML='<p class="lead" style="font-size:26px">Promoted: '+esc(c.current_version)+'</p><p class="note">'+esc(c.reason)+'<br>Quality: '+esc(c.quality_status)+' · '+esc(c.quality_alert)+'<br>Freshness: '+esc(c.model_freshness_status)+' · Promoted '+esc(c.promoted_at)+'</p>';
  }catch(e){document.getElementById('current').innerHTML='<p class="err">Could not load real model data: '+esc(e.message)+'</p>'}
  try{const rows=csv(await get('reports/model_comparison.csv')),max=Math.max(...rows.map(r=>+r.wape));
   document.getElementById('models').innerHTML='<table><tr><th>Model</th><th>Stage</th><th>WAPE</th><th></th><th>MAE</th><th>RMSE</th><th>MASE</th><th>Samples</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.model_name)+'</td><td>'+esc(r.evaluation_stage)+'</td><td>'+(+r.wape*100).toFixed(2)+'%</td><td><div class="bar"><i style="width:'+(+r.wape/max*100)+'%"></i></div></td><td>'+esc(r.mae)+'</td><td>'+esc(r.rmse)+'</td><td>'+esc(r.mase)+'</td><td>'+esc(r.sample_count)+'</td></tr>').join('')+'</table>';
+  barChart(document.getElementById('modelsChart'),rows.map(r=>({label:r.model_name+' · '+r.evaluation_stage.replace('_backtests','').replace('final_heldout_',''),value:+r.wape*100,display:(+r.wape*100).toFixed(1)+'%',accent:r.model_name==='Baseline_MovingAvg4'})),'%');
  }catch(e){document.getElementById('models').innerHTML='<p class="err">Could not load real model data: '+esc(e.message)+'</p>'}
  try{const rows=csv(await get('reports/series_summary.csv')).slice(0,10);
   document.getElementById('series').innerHTML='<table><tr><th>Series</th><th>Weeks</th><th>Mean weekly</th><th>Max</th><th>Total</th><th>Range</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.series_id)+'</td><td>'+esc(r.total_weeks)+'</td><td>'+esc(r.mean_weekly_demand)+'</td><td>'+esc(r.max_demand)+'</td><td>'+esc(r.total_demand)+'</td><td>'+esc(r.start_date)+' to '+esc(r.end_date)+'</td></tr>').join('')+'</table>';
+  barChart(document.getElementById('seriesChart'),rows.map(r=>({label:'Series '+r.series_id,value:+r.mean_weekly_demand,display:r.mean_weekly_demand+' / week',accent:false})),'');
  }catch(e){document.getElementById('series').innerHTML='<p class="err">Could not load real series data: '+esc(e.message)+'</p>'}
  try{const q=JSON.parse(await get('reports/data_quality_report.json'));
   document.getElementById('quality').innerHTML='<table><tr><th>Metric</th><th>Value</th></tr>'+[['Raw rows',q.initial_raw_rows],['Cleaned rows',q.final_cleaned_rows],['Retention',q.retention_rate_pct+'%'],['Unique products',q.unique_products],['Total units sold',q.total_units_sold],['Date range',q.date_range.min_date+' to '+q.date_range.max_date]].map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+esc(v)+'</td></tr>').join('')+'</table>';
+  barChart(document.getElementById('qualityChart'),[{label:'Raw rows',value:q.initial_raw_rows,display:q.initial_raw_rows.toLocaleString(),accent:false},{label:'Cleaned rows',value:q.final_cleaned_rows,display:q.final_cleaned_rows.toLocaleString()+' · '+q.retention_rate_pct+'%',accent:true}],'');
  }catch(e){document.getElementById('quality').innerHTML='<p class="err">Could not load real quality data: '+esc(e.message)+'</p>'}
 })();
 </script></body></html>
