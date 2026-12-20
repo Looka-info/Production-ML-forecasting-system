@@ -5,11 +5,12 @@ import os
 import time
 from contextlib import asynccontextmanager
 
-from demandcast.api.dependencies import get_model_container, get_vn1_model_container
-from demandcast.api.routes import router
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+
+from demandcast.api.dependencies import get_model_container, get_vn1_model_container
+from demandcast.api.routes import router
 
 logging.basicConfig(
     level=logging.INFO,
