@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "DemandCast - A Complete Production ML Forecasting System"
 readme = "README.md"
 requires-python = ">=3.10"
-authors = [{ name = "Senior ML Engineering Team" }]
+authors = [{ name = "Muhammad Umer" }]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",

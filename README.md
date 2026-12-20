@@ -8,6 +8,14 @@
 [![Code Style: Ruff](https://img.shields.io/badge/Code%20Style-Ruff-000000.svg)](https://github.com/astral-sh/ruff)
 [![Tests: 100 Passed](https://img.shields.io/badge/Tests-100%20Passed%20(0%20warnings)-brightgreen.svg)](tests/)
 
+## At a glance
+
+- **Problem:** weekly retail demand forecasting, from raw transactions to served forecasts with monitoring and rollback.
+- **Scale:** VN1 profile covers 15,053 product-warehouse series across 46 vendors, with a 13-week forecast horizon.
+- **Stack:** Python, LightGBM, FastAPI, MLflow, Docker, GitHub Actions CI.
+- **Run it:** `docker compose up --build`, then open `http://localhost:8000/docs` for the interactive API.
+- **Author:** Muhammad Umer. Portfolio: https://mumer.info
+
 **DemandCast** is a complete, production-grade retail demand forecasting and multi-profile model serving system developed as an advanced Machine Learning Engineering capstone. It takes weekly retail demand forecasting through the entire end-to-end ML lifecycle: dataset ingestion and provenance tracking, auditable data cleaning, training-only product selection, leakage-free feature engineering, chronological backtesting, MLflow experiment tracking, immutable release versioning, multi-profile FastAPI serving, Docker containerization, post-forecast quality monitoring, and automated rollback workflows.
 
 DemandCast supports two production profiles:
