@@ -31,9 +31,15 @@ th,td{padding:11px 10px;border-bottom:1px solid #d9d1f5;text-align:right;white-s
 th:first-child,td:first-child{text-align:left}th{color:#6b6580;font-weight:600}
 .scroll{overflow-x:auto}.bar{height:8px;background:#e3dcf8;min-width:150px}.bar i{display:block;height:100%;background:#6d3ae8}
 code{background:#ece8f8;padding:2px 7px;border-radius:4px;font-size:.92em}a{color:#6d3ae8}.err{color:#b42318}
-footer{border-top:1px solid #d9d1f5;margin-top:72px;padding-top:22px;color:#6b6580;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
-</style></head><body><main>
-<nav><div class="word">Demand<em>Cast</em></div><div><a href="#forecast">Forecast</a><a href="#evidence">Evidence</a><a href="https://github.com/Looka-info/Production-ML-forecasting-system">Repository</a></div></nav>
+.rail{position:fixed;right:18px;top:50%;transform:translateY(-50%);width:54px;display:flex;flex-direction:column;gap:14px;z-index:5}.rail a{background:#f7f5fc;border:1px solid #d9d1f5;border-radius:999px;width:54px;height:54px;display:grid;place-items:center}.rail svg{width:26px;height:26px;margin:0}.rail a:hover{border-color:#6d3ae8}@media(max-width:1100px){.rail{display:none}}.toggle{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.toggle button{background:#fff;color:#6b6580;border:1px solid #d9d1f5;padding:10px 18px}.toggle button.on{background:#6d3ae8;color:#fff;border-color:#6d3ae8}footer{border-top:1px solid #d9d1f5;margin-top:72px;padding-top:22px;color:#6b6580;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+</style></head><body><aside class="rail" aria-label="Site sections">
+<a href="#forecast" title="Forecast"><svg viewBox="0 0 24 24" fill="none" stroke="#6d3ae8" stroke-width="2"><polyline points="3,17 8,12 12,14 21,5"/><circle cx="21" cy="5" r="2" fill="#6d3ae8"/></svg></a>
+<a href="models.html" title="Models"><svg viewBox="0 0 24 24" fill="none" stroke="#6d3ae8" stroke-width="2"><rect x="4" y="12" width="4" height="8"/><rect x="10" y="7" width="4" height="13"/><rect x="16" y="3" width="4" height="17"/></svg></a>
+<a href="data.html" title="Data"><svg viewBox="0 0 24 24" fill="none" stroke="#6d3ae8" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></a>
+<a href="architecture.html" title="Architecture"><svg viewBox="0 0 24 24" fill="none" stroke="#6d3ae8" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="8" y="14" width="7" height="7"/><path d="M10 6h4M6 10l4 4M17 10l-3 4"/></svg></a>
+<a href="api.html" title="API"><svg viewBox="0 0 24 24" fill="none" stroke="#6d3ae8" stroke-width="2"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/></svg></a>
+</aside><main>
+<nav><div class="word">Demand<em>Cast</em></div><div><a href="#forecast">Forecast</a><a href="models.html">Models</a><a href="data.html">Data</a><a href="architecture.html">Architecture</a><a href="api.html">API</a><a href="https://github.com/Looka-info/Production-ML-forecasting-system">Repository</a></div></nav>
 <h1>Forecast<br>demand.<br><em>Honestly.</em></h1>
 <p class="lead">A production ML forecasting system that promotes the model that actually won.</p>
 <p class="sub">Leakage-free chronological backtesting, FastAPI serving, MLflow tracking, Docker, CI. The predictor below runs the promoted model from the repository. Every metric on this page is read live from the repository on main.</p>
@@ -47,12 +53,12 @@ footer{border-top:1px solid #d9d1f5;margin-top:72px;padding-top:22px;color:#6b65
 <div><label for="w4">Last week</label><input id="w4" type="number" min="0" inputmode="decimal" placeholder="0"></div>
 <div><label for="hz">Horizon</label><select id="hz"><option>1</option><option>2</option><option>3</option><option selected>4</option></select></div>
 <button id="run" type="button">Forecast</button>
-</div><div id="out"><p class="note">Your numbers in. A forecast out. No sample data anywhere on this page.</p></div></section>
+</div><svg id="liveLine" viewBox="0 0 1040 150" role="img" aria-label="Live preview of your four weeks"><text x="0" y="24" fill="#6b6580" font-size="15">Live preview as you type</text></svg><div id="out"><p class="note">Your numbers in. A forecast out. No sample data anywhere on this page.</p></div></section>
 
 <section id="evidence"><div class="kicker">02 · Evidence</div><h2>Read from the repo, live</h2>
 <div id="current"><p class="note">Loading <code>models/current.json</code>...</p></div>
 <h2 style="margin-top:48px">Model comparison</h2><p class="note">Source <code>reports/model_comparison.csv</code>. Lower WAPE is better.</p>
-<div id="modelsChart"></div><div class="scroll" id="models">Loading...</div>
+<div class="toggle" id="metricToggle"><button class="on" data-m="wape">WAPE</button><button data-m="mae">MAE</button><button data-m="rmse">RMSE</button><button data-m="mase">MASE</button></div><div id="modelsChart"></div><div class="scroll" id="models">Loading...</div>
 <h2 style="margin-top:48px">Top demand series</h2><p class="note">Source <code>reports/series_summary.csv</code>.</p>
 <div id="seriesChart"></div><div class="scroll" id="series">Loading...</div>
 <h2 style="margin-top:48px">Data quality</h2><p class="note">Source <code>reports/data_quality_report.json</code>.</p>
@@ -67,6 +73,12 @@ const RAW='https://raw.githubusercontent.com/Looka-info/Production-ML-forecastin
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function csv(t){const[h,...r]=t.trim().split(/\r?\n/);const k=h.split(',');return r.filter(Boolean).map(x=>{const v=x.split(',');return Object.fromEntries(k.map((a,i)=>[a,v[i]]))})}
 async function get(p){const r=await fetch(RAW+p);if(!r.ok)throw new Error(p+' returned '+r.status);return r.text()}
+
+const drawLive=()=>{const v=['w1','w2','w3','w4'].map(id=>parseFloat(document.getElementById(id).value));const el=document.getElementById('liveLine');
+ if(v.some(isNaN)){el.innerHTML='<text x="0" y="24" fill="#6b6580" font-size="15">Live preview as you type</text>';return}
+ const mean=v.reduce((a,b)=>a+b,0)/4,pts=[...v,mean],max=Math.max(...pts,1),X=i=>70+i*225,Y=x=>125-(x/max)*90;
+ el.innerHTML='<text x="0" y="24" fill="#6b6580" font-size="15">Live preview · mean '+mean.toFixed(2)+'</text><polyline points="'+pts.map((x,i)=>X(i)+','+Y(x)).join(' ')+'" fill="none" stroke="#6d3ae8" stroke-width="3.5" stroke-linejoin="round"/>'+pts.map((x,i)=>'<circle cx="'+X(i)+'" cy="'+Y(x)+'" r="6" fill="'+(i<4?'#14102a':'#6d3ae8')+'"><title>'+x+'</title></circle>').join('')};
+['w1','w2','w3','w4'].forEach(id=>document.getElementById(id).addEventListener('input',drawLive));
 document.getElementById('run').onclick=()=>{
  const vals=['w1','w2','w3','w4'].map(id=>document.getElementById(id).value),out=document.getElementById('out');
  if(vals.some(v=>v===''||isNaN(+v)||+v<0)){out.innerHTML='<p class="err">Enter all four weekly demand values, zero or above. The model needs a full four-week window.</p>';return}
@@ -94,7 +106,9 @@ function barChart(el,items,unit){
  }catch(e){document.getElementById('current').innerHTML='<p class="err">Could not load real model data: '+esc(e.message)+'</p>'}
  try{const rows=csv(await get('reports/model_comparison.csv')),max=Math.max(...rows.map(r=>+r.wape));
   document.getElementById('models').innerHTML='<table><tr><th>Model</th><th>Stage</th><th>WAPE</th><th></th><th>MAE</th><th>RMSE</th><th>MASE</th><th>Samples</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.model_name)+'</td><td>'+esc(r.evaluation_stage)+'</td><td>'+(+r.wape*100).toFixed(2)+'%</td><td><div class="bar"><i style="width:'+(+r.wape/max*100)+'%"></i></div></td><td>'+esc(r.mae)+'</td><td>'+esc(r.rmse)+'</td><td>'+esc(r.mase)+'</td><td>'+esc(r.sample_count)+'</td></tr>').join('')+'</table>';
-  barChart(document.getElementById('modelsChart'),rows.map(r=>({label:r.model_name+' · '+r.evaluation_stage.replace('_backtests','').replace('final_heldout_',''),value:+r.wape*100,display:(+r.wape*100).toFixed(1)+'%',accent:r.model_name==='Baseline_MovingAvg4'})),'%');
+  const drawMetric=m=>barChart(document.getElementById('modelsChart'),rows.map(r=>({label:r.model_name+' · '+r.evaluation_stage.replace('_backtests','').replace('final_heldout_',''),value:m==='wape'?+r.wape*100:+r[m],display:m==='wape'?(+r.wape*100).toFixed(1)+'%':r[m],accent:r.model_name==='Baseline_MovingAvg4'})),'');
+  drawMetric('wape');
+  document.querySelectorAll('#metricToggle button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#metricToggle button').forEach(x=>x.classList.remove('on'));b.classList.add('on');drawMetric(b.dataset.m)});
  }catch(e){document.getElementById('models').innerHTML='<p class="err">Could not load real model data: '+esc(e.message)+'</p>'}
  try{const rows=csv(await get('reports/series_summary.csv')).slice(0,10);
   document.getElementById('series').innerHTML='<table><tr><th>Series</th><th>Weeks</th><th>Mean weekly</th><th>Max</th><th>Total</th><th>Range</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.series_id)+'</td><td>'+esc(r.total_weeks)+'</td><td>'+esc(r.mean_weekly_demand)+'</td><td>'+esc(r.max_demand)+'</td><td>'+esc(r.total_demand)+'</td><td>'+esc(r.start_date)+' to '+esc(r.end_date)+'</td></tr>').join('')+'</table>';
