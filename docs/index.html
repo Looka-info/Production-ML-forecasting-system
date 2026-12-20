@@ -1,73 +1,83 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DemandCast Live Demo</title>
+<title>DemandCast — Live Functional Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-body{margin:0;font-family:Inter,system-ui,sans-serif;background:#0b0f14;color:#e8eef4}
-main{max-width:980px;margin:0 auto;padding:56px 24px}
-.kicker{color:#7ee2a8;letter-spacing:.18em;text-transform:uppercase;font-size:12px}
-h1{font-size:56px;line-height:1;margin:12px 0} p{color:#a9b6c2;font-size:17px;line-height:1.6}
-.card{background:#121922;border:1px solid #223041;border-radius:20px;padding:24px;margin-top:24px;overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px} th,td{padding:9px 10px;border-bottom:1px solid #223041;text-align:right;white-space:nowrap}
-th:first-child,td:first-child{text-align:left} th{color:#8fa1b3}
-.bar{height:10px;background:#223041;border-radius:99px;min-width:140px}.bar i{display:block;height:100%;background:#7ee2a8;border-radius:99px}
-a{color:#7ee2a8} code{background:#0e141c;padding:3px 7px;border-radius:6px}.note{font-size:14px;color:#8fa1b3}
-.alert{border-color:#6b4a1f;background:#1d1710}.err{color:#ff9a9a}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#07090c;color:#eef3f6}
+main{max-width:1120px;margin:0 auto;padding:64px 24px 80px}
+.kicker{color:#8df0b3;letter-spacing:.22em;text-transform:uppercase;font-size:12px;font-weight:600}
+h1{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(52px,9vw,104px);line-height:.92;margin:14px 0 18px;letter-spacing:-.02em}
+h1 em{color:#8df0b3;font-style:normal} .lead{color:#a7b4bf;font-size:19px;line-height:1.65;max-width:720px}
+.card{background:linear-gradient(180deg,#10161d,#0c1117);border:1px solid #1f2a36;border-radius:24px;padding:28px;margin-top:24px;overflow-x:auto}
+h2{font-family:"Bricolage Grotesque",sans-serif;font-size:30px;margin:0 0 8px}.note{color:#8fa1b3;font-size:14px;line-height:1.6}
+.inputs{display:grid;grid-template-columns:repeat(4,1fr) auto auto;gap:12px;margin:20px 0}
+@media(max-width:820px){.inputs{grid-template-columns:1fr 1fr}}
+label{font-size:12px;color:#8fa1b3;display:block;margin-bottom:7px;letter-spacing:.08em;text-transform:uppercase}
+input,select{width:100%;padding:15px;border-radius:14px;border:1px solid #263544;background:#080d12;color:#eef3f6;font-size:17px}
+input:focus,select:focus{outline:2px solid #8df0b3;border-color:transparent}
+button{align-self:end;padding:15px 28px;border-radius:14px;border:0;background:#8df0b3;color:#07110b;font-weight:700;font-size:16px;cursor:pointer}
+button:hover{background:#a7f5c2}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:10px;border-bottom:1px solid #1f2a36;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{color:#8fa1b3;font-weight:500}
+.bar{height:10px;background:#1f2a36;border-radius:99px;min-width:150px}.bar i{display:block;height:100%;background:#8df0b3;border-radius:99px}
+a{color:#8df0b3}code{background:#080d12;padding:3px 7px;border-radius:6px}.err{color:#ff9a9a}.alert{border-color:#5c421c}
+.big{font-family:"Bricolage Grotesque",sans-serif;font-size:64px;color:#8df0b3;line-height:1}
+svg{width:100%;height:auto;display:block;margin-top:10px}
 </style></head><body><main>
-<div class="kicker">Live data from the repository</div>
-<h1>DemandCast</h1>
-<p>This page reads its numbers directly from the <a href="https://github.com/Looka-info/Production-ML-forecasting-system">DemandCast repository</a> on the main branch. No sample data, no hardcoded metrics. If the repo files change, this page changes.</p>
+<div class="kicker">Live functional demo · real repo data</div>
+<h1>Demand<em>Cast</em></h1>
+<p class="lead">Your promoted forecasting model, running in the page. Enter the last 4 weeks of demand and it forecasts the next weeks with the exact model promoted in the repository. Every metric below is read live from the repo on main. No sample data.</p>
+
 <div class="card"><h2>Run the promoted model</h2>
-<p class="note">This runs the repository's promoted model, <code>Baseline_MovingAvg4</code>, exactly as in <code>src/demandcast/baselines.py</code>: forecast = mean of the most recent 4 weekly demand values, clipped at zero. Enter your own last 4 weeks. Nothing is prefilled.</p>
-<div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
-<input id="w1" type="number" min="0" placeholder="Week -3" style="flex:1;min-width:110px;padding:12px;border-radius:10px;border:1px solid #223041;background:#0e141c;color:#e8eef4">
-<input id="w2" type="number" min="0" placeholder="Week -2" style="flex:1;min-width:110px;padding:12px;border-radius:10px;border:1px solid #223041;background:#0e141c;color:#e8eef4">
-<input id="w3" type="number" min="0" placeholder="Week -1" style="flex:1;min-width:110px;padding:12px;border-radius:10px;border:1px solid #223041;background:#0e141c;color:#e8eef4">
-<input id="w4" type="number" min="0" placeholder="Last week" style="flex:1;min-width:110px;padding:12px;border-radius:10px;border:1px solid #223041;background:#0e141c;color:#e8eef4">
-<select id="hz" style="padding:12px;border-radius:10px;border:1px solid #223041;background:#0e141c;color:#e8eef4"><option value="1">1 week</option><option value="2">2 weeks</option><option value="3">3 weeks</option><option value="4" selected>4 weeks</option></select>
-<button id="run" style="padding:12px 22px;border-radius:10px;border:0;background:#7ee2a8;color:#0b0f14;font-weight:700;cursor:pointer">Forecast</button>
-</div><div id="out"><p class="note">Supported series and metrics load live from the repo below.</p></div></div>
+<p class="note">Model: <code>Baseline_MovingAvg4</code> from <code>src/demandcast/baselines.py</code>. Forecast = mean of the most recent 4 weekly values, clipped at zero. This is the model that beat the ML candidate on validation, so it is the one promoted in <code>models/current.json</code>.</p>
+<div class="inputs">
+<div><label>Week -3</label><input id="w1" type="number" min="0" placeholder="0"></div>
+<div><label>Week -2</label><input id="w2" type="number" min="0" placeholder="0"></div>
+<div><label>Week -1</label><input id="w3" type="number" min="0" placeholder="0"></div>
+<div><label>Last week</label><input id="w4" type="number" min="0" placeholder="0"></div>
+<div><label>Horizon</label><select id="hz"><option>1</option><option>2</option><option>3</option><option selected>4</option></select></div>
+<button id="run">Forecast</button>
+</div>
+<div id="out"><p class="note">Nothing is prefilled. Your numbers, your forecast.</p></div></div>
+
 <div class="card alert" id="current"><h2>Current promoted model</h2><p class="note">Loading models/current.json from the repo...</p></div>
 <div class="card"><h2>Model comparison</h2><p class="note">Source: <code>reports/model_comparison.csv</code> · lower WAPE is better</p><div id="models">Loading...</div></div>
 <div class="card"><h2>Top demand series</h2><p class="note">Source: <code>reports/series_summary.csv</code></p><div id="series">Loading...</div></div>
 <div class="card"><h2>Data quality</h2><p class="note">Source: <code>reports/data_quality_report.json</code></p><div id="quality">Loading...</div></div>
-<div class="card"><h2>Run the real API</h2><p><code>docker compose up --build</code></p><p>Then open <code>http://localhost:8000/docs</code>.</p>
+<div class="card"><h2>Run the full API</h2><p><code>docker compose up --build</code>, then open <code>http://localhost:8000/docs</code>.</p>
 <p><a href="https://github.com/Looka-info/Production-ML-forecasting-system">Repository</a> · <a href="https://mumer.info">Muhammad Umer</a></p></div>
 </main><script>
 const RAW='https://raw.githubusercontent.com/Looka-info/Production-ML-forecasting-system/main/';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function csv(text){const [h,...rows]=text.trim().split(/\r?\n/);const keys=h.split(',');return rows.filter(Boolean).map(r=>{const v=r.split(',');return Object.fromEntries(keys.map((k,i)=>[k,v[i]]))})}
-async function get(path){const r=await fetch(RAW+path);if(!r.ok)throw new Error(path+' returned '+r.status);return r.text()}
+function csv(t){const[h,...r]=t.trim().split(/\r?\n/);const k=h.split(',');return r.filter(Boolean).map(x=>{const v=x.split(',');return Object.fromEntries(k.map((a,i)=>[a,v[i]]))})}
+async function get(p){const r=await fetch(RAW+p);if(!r.ok)throw new Error(p+' returned '+r.status);return r.text()}
+
+document.getElementById('run').onclick=()=>{
+ const vals=['w1','w2','w3','w4'].map(id=>document.getElementById(id).value),out=document.getElementById('out');
+ if(vals.some(v=>v===''||isNaN(+v)||+v<0)){out.innerHTML='<p class="err">Enter all 4 weekly demand values, zero or above. The model needs a full 4-week window.</p>';return}
+ const nums=vals.map(Number),mean=Math.max(0,nums.reduce((a,b)=>a+b,0)/4),hz=+document.getElementById('hz').value;
+ const pts=[...nums,...Array(hz).fill(mean)],max=Math.max(...pts,1),W=1000,H=340,pad=54;
+ const X=i=>pad+i*(W-2*pad)/(pts.length-1),Y=v=>H-44-(v/max)*(H-100);
+ const hist=pts.slice(0,4).map((v,i)=>X(i)+','+Y(v)).join(' ');
+ const fc=pts.slice(3).map((v,i)=>X(i+3)+','+Y(v)).join(' ');
+ const dots=pts.map((v,i)=>'<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="6" fill="'+(i<4?'#eef3f6':'#8df0b3')+'"/><text x="'+X(i)+'" y="'+(Y(v)-16)+'" fill="'+(i<4?'#a7b4bf':'#8df0b3')+'" font-size="15" text-anchor="middle">'+v.toFixed(1)+'</text><text x="'+X(i)+'" y="'+(H-14)+'" fill="#627484" font-size="13" text-anchor="middle">'+(i<4?'Week '+(i-3):'+'+(i-3))+'</text>').join('');
+ out.innerHTML='<div class="big">'+mean.toFixed(2)+'</div><p class="note">Predicted weekly demand for the next '+hz+' week(s). Slope: your last 4 weeks in white, forecast in green. Computed from your input: ('+nums.join(' + ')+') / 4.</p>'+
+ '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Slope chart of input demand and forecast"><line x1="'+pad+'" y1="'+(H-44)+'" x2="'+(W-pad)+'" y2="'+(H-44)+'" stroke="#263544"/><polyline points="'+hist+'" fill="none" stroke="#eef3f6" stroke-width="3.5" stroke-linejoin="round"/><polyline points="'+fc+'" fill="none" stroke="#8df0b3" stroke-width="3.5" stroke-dasharray="9 7" stroke-linejoin="round"/>'+dots+'</svg>'+
+ '<table><tr><th>Horizon step</th><th>Predicted demand</th><th>Model</th></tr>'+Array.from({length:hz},(_,i)=>'<tr><td>Week +'+(i+1)+'</td><td>'+mean.toFixed(2)+'</td><td>Baseline_MovingAvg4</td></tr>').join('')+'</table>';
+};
+
 (async()=>{
- try{
-  const cur=JSON.parse(await get('models/current.json'));
-  document.getElementById('current').innerHTML='<h2>Current promoted model: '+esc(cur.current_version)+'</h2><p>'+esc(cur.reason)+'</p><p class="note">Quality status: '+esc(cur.quality_status)+' · '+esc(cur.quality_alert)+'<br>Freshness: '+esc(cur.model_freshness_status)+' · Promoted: '+esc(cur.promoted_at)+'</p>';
+ try{const c=JSON.parse(await get('models/current.json'));
+  document.getElementById('current').innerHTML='<h2>Current promoted model: '+esc(c.current_version)+'</h2><p>'+esc(c.reason)+'</p><p class="note">Quality: '+esc(c.quality_status)+' · '+esc(c.quality_alert)+'<br>Freshness: '+esc(c.model_freshness_status)+' · Promoted: '+esc(c.promoted_at)+'</p>';
  }catch(e){document.getElementById('current').innerHTML='<p class="err">Could not load real model data: '+esc(e.message)+'</p>'}
- try{
-  const rows=csv(await get('reports/model_comparison.csv'));
-  const max=Math.max(...rows.map(r=>+r.wape));
-  document.getElementById('models').innerHTML='<table><tr><th>Model</th><th>Stage</th><th>WAPE</th><th></th><th>MAE</th><th>RMSE</th><th>MASE</th><th>Samples</th></tr>'+
-   rows.map(r=>'<tr><td>'+esc(r.model_name)+'</td><td>'+esc(r.evaluation_stage)+'</td><td>'+(+r.wape*100).toFixed(2)+'%</td><td><div class="bar"><i style="width:'+(+r.wape/max*100)+'%"></i></div></td><td>'+esc(r.mae)+'</td><td>'+esc(r.rmse)+'</td><td>'+esc(r.mase)+'</td><td>'+esc(r.sample_count)+'</td></tr>').join('')+'</table>';
+ try{const rows=csv(await get('reports/model_comparison.csv')),max=Math.max(...rows.map(r=>+r.wape));
+  document.getElementById('models').innerHTML='<table><tr><th>Model</th><th>Stage</th><th>WAPE</th><th></th><th>MAE</th><th>RMSE</th><th>MASE</th><th>Samples</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.model_name)+'</td><td>'+esc(r.evaluation_stage)+'</td><td>'+(+r.wape*100).toFixed(2)+'%</td><td><div class="bar"><i style="width:'+(+r.wape/max*100)+'%"></i></div></td><td>'+esc(r.mae)+'</td><td>'+esc(r.rmse)+'</td><td>'+esc(r.mase)+'</td><td>'+esc(r.sample_count)+'</td></tr>').join('')+'</table>';
  }catch(e){document.getElementById('models').innerHTML='<p class="err">Could not load real model data: '+esc(e.message)+'</p>'}
- try{
-  const rows=csv(await get('reports/series_summary.csv')).slice(0,10);
-  document.getElementById('series').innerHTML='<table><tr><th>Series</th><th>Weeks</th><th>Mean weekly demand</th><th>Max demand</th><th>Total demand</th><th>Range</th></tr>'+
-   rows.map(r=>'<tr><td>'+esc(r.series_id)+'</td><td>'+esc(r.total_weeks)+'</td><td>'+esc(r.mean_weekly_demand)+'</td><td>'+esc(r.max_demand)+'</td><td>'+esc(r.total_demand)+'</td><td>'+esc(r.start_date)+' to '+esc(r.end_date)+'</td></tr>').join('')+'</table>';
+ try{const rows=csv(await get('reports/series_summary.csv')).slice(0,10);
+  document.getElementById('series').innerHTML='<table><tr><th>Series</th><th>Weeks</th><th>Mean weekly</th><th>Max</th><th>Total</th><th>Range</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.series_id)+'</td><td>'+esc(r.total_weeks)+'</td><td>'+esc(r.mean_weekly_demand)+'</td><td>'+esc(r.max_demand)+'</td><td>'+esc(r.total_demand)+'</td><td>'+esc(r.start_date)+' to '+esc(r.end_date)+'</td></tr>').join('')+'</table>';
  }catch(e){document.getElementById('series').innerHTML='<p class="err">Could not load real series data: '+esc(e.message)+'</p>'}
- try{
-  const q=JSON.parse(await get('reports/data_quality_report.json'));
-  document.getElementById('quality').innerHTML='<table><tr><th>Metric</th><th>Value</th></tr>'+
-   [['Raw rows',q.initial_raw_rows],['Cleaned rows',q.final_cleaned_rows],['Retention',q.retention_rate_pct+'%'],['Unique products',q.unique_products],['Total units sold',q.total_units_sold],['Date range',q.date_range.min_date+' to '+q.date_range.max_date]]
-   .map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+esc(v)+'</td></tr>').join('')+'</table>';
+ try{const q=JSON.parse(await get('reports/data_quality_report.json'));
+  document.getElementById('quality').innerHTML='<table><tr><th>Metric</th><th>Value</th></tr>'+[['Raw rows',q.initial_raw_rows],['Cleaned rows',q.final_cleaned_rows],['Retention',q.retention_rate_pct+'%'],['Unique products',q.unique_products],['Total units sold',q.total_units_sold],['Date range',q.date_range.min_date+' to '+q.date_range.max_date]].map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+esc(v)+'</td></tr>').join('')+'</table>';
  }catch(e){document.getElementById('quality').innerHTML='<p class="err">Could not load real quality data: '+esc(e.message)+'</p>'}
 })();
-</script><script>
-document.getElementById('run').onclick=()=>{
- const vals=['w1','w2','w3','w4'].map(id=>document.getElementById(id).value);
- const out=document.getElementById('out');
- if(vals.some(v=>v===''||isNaN(+v)||+v<0)){out.innerHTML='<p class="err">Enter all 4 weekly demand values, zero or above. The model needs a full 4-week window.</p>';return}
- const nums=vals.map(Number), mean=Math.max(0,nums.reduce((a,b)=>a+b,0)/4), hz=+document.getElementById('hz').value;
- out.innerHTML='<table><tr><th>Horizon step</th><th>Predicted demand</th><th>Model</th></tr>'+
-  Array.from({length:hz},(_,i)=>'<tr><td>Week +'+(i+1)+'</td><td>'+mean.toFixed(2)+'</td><td>Baseline_MovingAvg4</td></tr>').join('')+
-  '</table><p class="note">Computed in your browser from your input: ('+nums.join(' + ')+') / 4 = '+mean.toFixed(2)+'</p>';
-};
 </script></body></html>
