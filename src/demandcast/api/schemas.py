@@ -16,6 +16,8 @@ class WeeklyDemandItem(BaseModel):
     demand: float = Field(
         ...,
         ge=0.0,
+        le=1_000_000_000.0,
+        allow_inf_nan=False,
         description="Cleaned positive sales units observed in this week.",
         examples=[45.0],
     )
@@ -39,6 +41,7 @@ class ForecastRequest(BaseModel):
     history: list[WeeklyDemandItem] = Field(
         ...,
         min_length=13,
+        max_length=520,
         description="Continuous weekly historical observations. Minimum 13 weeks required.",
     )
 
@@ -144,12 +147,16 @@ class VN1WeeklyObservation(BaseModel):
     sales: float = Field(
         ...,
         ge=0.0,
+        le=1_000_000_000.0,
+        allow_inf_nan=False,
         description="Non-negative observed weekly sales units.",
         examples=[14.0],
     )
     price: float | None = Field(
         default=None,
         ge=0.0,
+        le=1_000_000.0,
+        allow_inf_nan=False,
         description="Optional unit price observed during this week.",
         examples=[19.99],
     )

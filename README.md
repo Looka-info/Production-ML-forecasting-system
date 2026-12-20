@@ -8,6 +8,8 @@
 [![Code Style: Ruff](https://img.shields.io/badge/Code%20Style-Ruff-000000.svg)](https://github.com/astral-sh/ruff)
 [![Tests: 100 Passed](https://img.shields.io/badge/Tests-100%20Passed%20(0%20warnings)-brightgreen.svg)](tests/)
 
+**Live site:** https://looka-info.github.io/Production-ML-forecasting-system/ — functional forecast predictor and live repository evidence.
+
 ## At a glance
 
 - **Problem:** weekly retail demand forecasting, from raw transactions to served forecasts with monitoring and rollback.

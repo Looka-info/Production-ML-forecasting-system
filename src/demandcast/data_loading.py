@@ -59,16 +59,20 @@ def download_dataset(
         "download_timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
+    if not url.lower().startswith("https://"):
+        raise ValueError("Dataset URL must use HTTPS.")
     if not dest_zip.exists() or force:
         logger.info(f"Downloading dataset from {url} to {dest_zip}...")
         req = urllib.request.Request(
             url,
             headers={"User-Agent": "DemandCast-ML-System/1.0 (Academic/Research Use)"},
         )
-        with urllib.request.urlopen(req) as response, open(dest_zip, "wb") as out_file:
+        part_zip = dest_zip.with_suffix(dest_zip.suffix + ".part")
+        with urllib.request.urlopen(req, timeout=60) as response, open(part_zip, "wb") as out_file:
             # Stream in chunks
             while chunk := response.read(1024 * 1024):
                 out_file.write(chunk)
+        part_zip.replace(dest_zip)
         logger.info("Download completed successfully.")
     else:
         logger.info(f"Using existing archive at {dest_zip}")
@@ -80,8 +84,14 @@ def download_dataset(
 
     # Extract contents
     extracted_files = []
+    max_uncompressed = 2 * 1024 * 1024 * 1024
     with zipfile.ZipFile(dest_zip, "r") as zip_ref:
+        if sum(i.file_size for i in zip_ref.infolist()) > max_uncompressed:
+            raise ValueError("Dataset archive exceeds the 2 GiB uncompressed size limit.")
         for file_info in zip_ref.infolist():
+            target = (extract_dir / file_info.filename).resolve()
+            if not str(target).startswith(str(extract_dir.resolve())):
+                raise ValueError(f"Unsafe path in dataset archive: {file_info.filename}")
             zip_ref.extract(file_info, extract_dir)
             extracted_path = extract_dir / file_info.filename
             extracted_files.append(

@@ -6,6 +6,7 @@ import time
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from demandcast.api.dependencies import get_model_container, get_vn1_model_container
@@ -73,6 +74,18 @@ def create_app() -> FastAPI:
         allow_headers=["Content-Type"],
     )
 
+    # Reject oversized bodies before parsing (forecast payloads are small).
+    @app.middleware("http")
+    async def limit_body_size(request: Request, call_next):
+        length = request.headers.get("content-length")
+        if length is not None:
+            try:
+                if int(length) > 1_000_000:
+                    return JSONResponse(status_code=413, content={"detail": "Request body too large."})
+            except ValueError:
+                return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length."})
+        return await call_next(request)
+
     # Request timing middleware
     @app.middleware("http")
     async def add_process_time_header(request: Request, call_next):
@@ -80,6 +93,9 @@ def create_app() -> FastAPI:
         response = await call_next(request)
         process_time = (time.perf_counter() - start_time) * 1000.0
         response.headers["X-Process-Time-Ms"] = f"{process_time:.2f}"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
         return response
 
     # Include routes
