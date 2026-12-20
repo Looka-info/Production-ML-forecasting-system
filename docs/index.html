@@ -31,7 +31,7 @@ th,td{padding:11px 10px;border-bottom:1px solid #d9d1f5;text-align:right;white-s
 th:first-child,td:first-child{text-align:left}th{color:#6b6580;font-weight:600}
 .scroll{overflow-x:auto}.bar{height:8px;background:#e3dcf8;min-width:150px}.bar i{display:block;height:100%;background:#6d3ae8}
 code{background:#ece8f8;padding:2px 7px;border-radius:4px;font-size:.92em}a{color:#6d3ae8}.err{color:#b42318}
-.rail{position:fixed;right:18px;top:50%;transform:translateY(-50%);width:54px;display:flex;flex-direction:column;gap:14px;z-index:5}.rail a{background:#f7f5fc;border:1px solid #d9d1f5;border-radius:999px;width:54px;height:54px;display:grid;place-items:center}.rail svg{width:26px;height:26px;margin:0}.rail a:hover{border-color:#6d3ae8}@media(max-width:1100px){.rail{display:none}}.toggle{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.toggle button{background:#fff;color:#6b6580;border:1px solid #d9d1f5;padding:10px 18px}.toggle button.on{background:#6d3ae8;color:#fff;border-color:#6d3ae8}footer{border-top:1px solid #d9d1f5;margin-top:72px;padding-top:22px;color:#6b6580;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.rail{position:fixed;right:18px;top:50%;transform:translateY(-50%);width:54px;display:flex;flex-direction:column;gap:14px;z-index:5}.rail a{background:#f7f5fc;border:1px solid #d9d1f5;border-radius:999px;width:54px;height:54px;display:grid;place-items:center}.rail svg{width:26px;height:26px;margin:0}.rail a:hover{border-color:#6d3ae8}@media(max-width:1100px){.rail{display:none}}.toggle{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.toggle button{background:#fff;color:#6b6580;border:1px solid #d9d1f5;padding:10px 18px}.toggle button.on{background:#6d3ae8;color:#fff;border-color:#6d3ae8}.rail{position:fixed;right:18px;top:50%;transform:translateY(-50%);width:54px;display:flex;flex-direction:column;gap:14px;z-index:5}.rail a{background:#f7f5fc;border:1px solid #d9d1f5;border-radius:999px;width:54px;height:54px;display:grid;place-items:center}.rail svg{width:26px;height:26px;margin:0}.rail a:hover{border-color:#6d3ae8}@media(max-width:1100px){.rail{display:none}}.toggle{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.toggle button{background:#fff;color:#6b6580;border:1px solid #d9d1f5;padding:10px 18px}.toggle button.on{background:#6d3ae8;color:#fff;border-color:#6d3ae8}footer{border-top:1px solid #d9d1f5;margin-top:72px;padding-top:22px;color:#6b6580;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 </style></head><body><aside class="rail" aria-label="Site sections">
 <a href="#forecast" title="Forecast"><svg viewBox="0 0 24 24" fill="none" stroke="#6d3ae8" stroke-width="2"><polyline points="3,17 8,12 12,14 21,5"/><circle cx="21" cy="5" r="2" fill="#6d3ae8"/></svg></a>
 <a href="models.html" title="Models"><svg viewBox="0 0 24 24" fill="none" stroke="#6d3ae8" stroke-width="2"><rect x="4" y="12" width="4" height="8"/><rect x="10" y="7" width="4" height="13"/><rect x="16" y="3" width="4" height="17"/></svg></a>
@@ -60,9 +60,9 @@ code{background:#ece8f8;padding:2px 7px;border-radius:4px;font-size:.92em}a{colo
 <h2 style="margin-top:48px">Model comparison</h2><p class="note">Source <code>reports/model_comparison.csv</code>. Lower WAPE is better.</p>
 <div class="toggle" id="metricToggle"><button class="on" data-m="wape">WAPE</button><button data-m="mae">MAE</button><button data-m="rmse">RMSE</button><button data-m="mase">MASE</button></div><div id="modelsChart"></div><div class="scroll" id="models">Loading...</div>
 <h2 style="margin-top:48px">Top demand series</h2><p class="note">Source <code>reports/series_summary.csv</code>.</p>
-<div id="seriesChart"></div><div class="scroll" id="series">Loading...</div>
+<div id="seriesLine"></div><div id="seriesChart"></div><div class="scroll" id="series">Loading...</div>
 <h2 style="margin-top:48px">Data quality</h2><p class="note">Source <code>reports/data_quality_report.json</code>.</p>
-<div id="qualityChart"></div><div class="scroll" id="quality">Loading...</div></section>
+<div id="qualityPie"></div><div id="qualityChart"></div><div class="scroll" id="quality">Loading...</div></section>
 
 <section><div class="kicker">03 · Ship it</div><h2>Run the full service</h2>
 <p class="note"><code>docker compose up --build</code>, then open <code>http://localhost:8000/docs</code>. Deployment foundations for GitHub Pages and the API are in the repository: <code>render.yaml</code>, and <code>docs/DEPLOYMENT.md</code>.</p></section>
@@ -92,6 +92,20 @@ document.getElementById('run').onclick=()=>{
  '<div class="scroll"><table><tr><th>Horizon step</th><th>Predicted demand</th><th>Model</th></tr>'+Array.from({length:hz},(_,i)=>'<tr><td>Week +'+(i+1)+'</td><td>'+mean.toFixed(2)+'</td><td>Baseline_MovingAvg4</td></tr>').join('')+'</table></div>';
 };
 
+
+function pieChart(el,items){const total=items.reduce((a,i)=>a+i.value,0),cols=['#6d3ae8','#c9bdf2','#14102a','#8f7bd8','#e3dcf8','#5a2cc4','#b3a6e8','#6b6580'];let a=-Math.PI/2;const cx=260,cy=230,R=190,r=105;
+ const slices=items.map((it,i)=>{const f=it.value/total,a2=a+f*Math.PI*2,large=f>.5?1:0;
+  const x1=cx+R*Math.cos(a),y1=cy+R*Math.sin(a),x2=cx+R*Math.cos(a2),y2=cy+R*Math.sin(a2),x3=cx+r*Math.cos(a2),y3=cy+r*Math.sin(a2),x4=cx+r*Math.cos(a),y4=cy+r*Math.sin(a);a=a2;
+  return '<path d="M'+x1+' '+y1+' A'+R+' '+R+' 0 '+large+' 1 '+x2+' '+y2+' L'+x3+' '+y3+' A'+r+' '+r+' 0 '+large+' 0 '+x4+' '+y4+' Z" fill="'+cols[i%cols.length]+'"><title>'+esc(it.label)+': '+esc(it.display)+' ('+(f*100).toFixed(1)+'%)</title></path>'}).join('');
+ const legend=items.map((it,i)=>'<text x="520" y="'+(90+i*44)+'" fill="#14102a" font-size="18"><tspan fill="'+cols[i%cols.length]+'">■</tspan> '+esc(it.label)+' · '+esc(it.display)+'</text>').join('');
+ el.innerHTML='<svg viewBox="0 0 1040 460" role="img" aria-label="Pie chart">'+slices+legend+'</svg>'}
+function lineChart(el,series){const W=1040,H=380,pad=64,all=series.flatMap(s=>s.points),max=Math.max(...all.map(p=>p.value),1),n=Math.max(...series.map(s=>s.points.length));
+ const X=i=>pad+i*(W-2*pad)/Math.max(n-1,1),Y=v=>H-56-(v/max)*(H-120);
+ const grid=[0,.25,.5,.75,1].map(f=>'<line x1="'+pad+'" y1="'+Y(max*f)+'" x2="'+(W-pad)+'" y2="'+Y(max*f)+'" stroke="#d9d1f5"/><text x="8" y="'+(Y(max*f)+5)+'" fill="#6b6580" font-size="14">'+(max*f).toFixed(0)+'</text>').join('');
+ const lines=series.map(s=>'<polyline points="'+s.points.map((p,i)=>X(i)+','+Y(p.value)).join(' ')+'" fill="none" stroke="'+s.color+'" stroke-width="3.5" stroke-linejoin="round"/>'+s.points.map((p,i)=>'<circle cx="'+X(i)+'" cy="'+Y(p.value)+'" r="5.5" fill="'+s.color+'"><title>'+esc(s.name)+' · '+esc(p.label)+': '+p.value+'</title></circle>').join('')).join('');
+ const labels=series[0].points.map((p,i)=>'<text x="'+X(i)+'" y="'+(H-18)+'" fill="#6b6580" font-size="13" text-anchor="middle">'+esc(p.label)+'</text>').join('');
+ const legend=series.map((s,i)=>'<text x="'+(pad+i*300)+'" y="26" fill="'+s.color+'" font-size="17" font-weight="700">'+esc(s.name)+'</text>').join('');
+ el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Line graph">'+grid+lines+labels+legend+'</svg>'}
 function barChart(el,items,unit){
  const W=1040,rowH=54,H=items.length*rowH+30,max=Math.max(...items.map(i=>i.value),1),labelW=300,valW=130;
  const rows=items.map((it,i)=>{const y=18+i*rowH,w=(W-labelW-valW)*(it.value/max);
@@ -112,11 +126,11 @@ function barChart(el,items,unit){
  }catch(e){document.getElementById('models').innerHTML='<p class="err">Could not load real model data: '+esc(e.message)+'</p>'}
  try{const rows=csv(await get('reports/series_summary.csv')).slice(0,10);
   document.getElementById('series').innerHTML='<table><tr><th>Series</th><th>Weeks</th><th>Mean weekly</th><th>Max</th><th>Total</th><th>Range</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.series_id)+'</td><td>'+esc(r.total_weeks)+'</td><td>'+esc(r.mean_weekly_demand)+'</td><td>'+esc(r.max_demand)+'</td><td>'+esc(r.total_demand)+'</td><td>'+esc(r.start_date)+' to '+esc(r.end_date)+'</td></tr>').join('')+'</table>';
-  barChart(document.getElementById('seriesChart'),rows.map(r=>({label:'Series '+r.series_id,value:+r.mean_weekly_demand,display:r.mean_weekly_demand+' / week',accent:false})),'');
+  lineChart(document.getElementById('seriesLine'),[{name:'Mean weekly demand',color:'#6d3ae8',points:rows.map(r=>({label:r.series_id,value:+r.mean_weekly_demand}))},{name:'Max week',color:'#14102a',points:rows.map(r=>({label:r.series_id,value:+r.max_demand}))}]);barChart(document.getElementById('seriesChart'),rows.map(r=>({label:'Series '+r.series_id,value:+r.mean_weekly_demand,display:r.mean_weekly_demand+' / week',accent:false})),'');
  }catch(e){document.getElementById('series').innerHTML='<p class="err">Could not load real series data: '+esc(e.message)+'</p>'}
  try{const q=JSON.parse(await get('reports/data_quality_report.json'));
   document.getElementById('quality').innerHTML='<table><tr><th>Metric</th><th>Value</th></tr>'+[['Raw rows',q.initial_raw_rows],['Cleaned rows',q.final_cleaned_rows],['Retention',q.retention_rate_pct+'%'],['Unique products',q.unique_products],['Total units sold',q.total_units_sold],['Date range',q.date_range.min_date+' to '+q.date_range.max_date]].map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+esc(v)+'</td></tr>').join('')+'</table>';
-  barChart(document.getElementById('qualityChart'),[{label:'Raw rows',value:q.initial_raw_rows,display:q.initial_raw_rows.toLocaleString(),accent:false},{label:'Cleaned rows',value:q.final_cleaned_rows,display:q.final_cleaned_rows.toLocaleString()+' · '+q.retention_rate_pct+'%',accent:true}],'');
+  pieChart(document.getElementById('qualityPie'),[{label:'Cleaned rows kept',value:q.final_cleaned_rows,display:q.final_cleaned_rows.toLocaleString()},{label:'Rows removed',value:q.initial_raw_rows-q.final_cleaned_rows,display:(q.initial_raw_rows-q.final_cleaned_rows).toLocaleString()}]);barChart(document.getElementById('qualityChart'),[{label:'Raw rows',value:q.initial_raw_rows,display:q.initial_raw_rows.toLocaleString(),accent:false},{label:'Cleaned rows',value:q.final_cleaned_rows,display:q.final_cleaned_rows.toLocaleString()+' · '+q.retention_rate_pct+'%',accent:true}],'');
  }catch(e){document.getElementById('quality').innerHTML='<p class="err">Could not load real quality data: '+esc(e.message)+'</p>'}
 })();
 </script></body></html>
