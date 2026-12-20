@@ -1,6 +1,7 @@
 """FastAPI application initialization for DemandCast."""
 
 import logging
+import os
 import time
 from contextlib import asynccontextmanager
 
@@ -54,13 +55,22 @@ def create_app() -> FastAPI:
         openapi_url="/openapi.json",
     )
 
-    # CORS middleware
+    # CORS: explicit origins only. Override with DEMANDCAST_CORS_ORIGINS
+    # (comma separated). No credentials: the API uses no cookies or auth.
+    origins = [
+        o.strip()
+        for o in os.environ.get(
+            "DEMANDCAST_CORS_ORIGINS",
+            "https://looka-info.github.io,http://localhost:8000,http://127.0.0.1:8000",
+        ).split(",")
+        if o.strip()
+    ]
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_origins=origins,
+        allow_credentials=False,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type"],
     )
 
     # Request timing middleware
